@@ -48,7 +48,18 @@ This is a proposed integration contract, **not a claim that Krillion currently e
 6. Set `VITE_DISCORD_CLIENT_ID` to the Discord Application ID.
 7. Set `VITE_API_BASE_URL` to the deployed Cloudflare Worker URL after the Worker is configured.
 8. Build and deploy the frontend (GitHub Pages can host the static Activity).
-9. Install the app into a test server with the required Activities/application-command installation context.
+9. Add the GitHub repository variable `VITE_DISCORD_CLIENT_ID` and, after deploying the Worker, `VITE_API_BASE_URL` under Settings → Secrets and variables → Actions → Variables. The Pages workflow builds the frontend using those variables.
+10. Install the app into a test server with the required Activities/application-command installation context.
+
+### Server commands
+
+The command schema is tracked in [discord/commands.json](./discord/commands.json):
+
+- `/drillion setup` — configure the server's daily leaderboard (the Worker must enforce Manage Server permissions).
+- `/drillion leaderboard` — show the server's current daily board.
+- `/drillion about` — show attribution and integration status.
+
+These commands are definitions only at this stage. The Cloudflare Worker will register and handle them when we configure it; no bot token or command handler is included in the static Activity.
 
 The Discord Developer Portal UI changes periodically; follow the current [Activities documentation](https://discord.com/developers/docs/activities/overview) and [Embedded App SDK reference](https://discord.com/developers/docs/developer-tools/embedded-app-sdk).
 
