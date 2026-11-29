@@ -1,0 +1,25 @@
+[
+  {
+    "name": "drillion",
+    "type": 1,
+    "description": "Play Krillion and manage this server's Drillion leaderboard.",
+    "dm_permission": false,
+    "options": [
+      {
+        "type": 1,
+        "name": "setup",
+        "description": "Set up Drillion's daily leaderboard in this server."
+      },
+      {
+        "type": 1,
+        "name": "leaderboard",
+        "description": "Show this server's Krillion daily leaderboard."
+      },
+      {
+        "type": 1,
+        "name": "about",
+        "description": "Show Drillion's Krillion attribution and integration status."
+      }
+    ]
+  }
+]
