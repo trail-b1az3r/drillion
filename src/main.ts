@@ -113,11 +113,11 @@ function isKrillionResult(value: unknown): value is KrillionResultMessage {
     && typeof item.completed === "boolean";
 }
 
-async function sendResult(result: KrillionResultMessage, user: DiscordUser, guildId: string, channelId: string) {
+async function sendResult(result: KrillionResultMessage, user: DiscordUser, guildId: string, channelId: string, accessToken: string) {
   if (!API_BASE) throw new Error("The Drillion Worker URL has not been configured.");
   const response = await fetch(`${API_BASE}/api/scores`, {
     method: "POST",
-    headers: { "content-type": "application/json" },
+    headers: { "content-type": "application/json", authorization: `Bearer ${accessToken}` },
     credentials: "omit",
     body: JSON.stringify({
       guild_id: guildId,
@@ -195,6 +195,7 @@ async function main() {
     const { access_token } = await tokenResponse.json() as { access_token: string };
     const auth = await sdk.commands.authenticate({ access_token });
     const user = auth.user as DiscordUser;
+    const discordAccessToken = auth.access_token;
     document.querySelector("#connection")!.textContent = `Connected as ${user.global_name || user.username}`;
 
     const guildId = sdk.guildId;
@@ -203,7 +204,7 @@ async function main() {
 
     const boardState = document.querySelector("#board-state")!;
     if (API_BASE) {
-      const boardResponse = await fetch(`${API_BASE}/api/leaderboard?guild_id=${encodeURIComponent(guildId)}`, { credentials: "omit" });
+      const boardResponse = await fetch(`${API_BASE}/api/leaderboard?guild_id=${encodeURIComponent(guildId)}`, { headers: { authorization: `Bearer ${discordAccessToken}` }, credentials: "omit" });
       if (boardResponse.ok) {
         const data = await boardResponse.json() as { rows?: Array<{ username: string; score: number; rank: number }> };
         renderLeaderboard(data.rows ?? []);
@@ -217,9 +218,9 @@ async function main() {
       if (event.origin !== KRILLION_ORIGIN || event.source !== frame.contentWindow || !isKrillionResult(event.data)) return;
       if (!event.data.completed) return;
       try {
-        await sendResult(event.data, user, guildId, channelId);
+        await sendResult(event.data, user, guildId, channelId, discordAccessToken);
         boardState.textContent = "Score received";
-        const refresh = await fetch(`${API_BASE}/api/leaderboard?guild_id=${encodeURIComponent(guildId)}`, { credentials: "omit" });
+        const refresh = await fetch(`${API_BASE}/api/leaderboard?guild_id=${encodeURIComponent(guildId)}`, { headers: { authorization: `Bearer ${discordAccessToken}` }, credentials: "omit" });
         if (refresh.ok) {
           const data = await refresh.json() as { rows?: Array<{ username: string; score: number; rank: number }> };
           renderLeaderboard(data.rows ?? []);
