@@ -83,6 +83,8 @@ The Activity must be served from an HTTPS origin for Discord deployment. Local d
 - `POST /api/scores` — accept an authorized Krillion result and enqueue/process the server-scoped score.
 - `GET /api/leaderboard?guild_id=...` — return the current server's daily leaderboard.
 
+The Activity sends the Discord OAuth access token as a Bearer token to the Worker for score and leaderboard requests. The Worker must validate it with Discord (for example, call the current-user endpoint), derive the user ID from the verified token rather than trusting the JSON body, and verify the guild/activity context independently.
+
 The Worker must enforce origin/CORS restrictions, verify Discord OAuth, validate guild context and score data, rate-limit submissions, and remove temporary GitHub data after delivery. Use a GitHub App or narrowly scoped fine-grained token; keep all credentials in Worker secrets.
 
 ## Credit, ownership, and takedown
